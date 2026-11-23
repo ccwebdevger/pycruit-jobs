@@ -8,6 +8,12 @@
 <style>
 .box{max-width:640px;margin:0 auto;padding:36px 20px 60px}
 .form{padding:26px}
+.tel{display:none;margin-top:22px;padding-top:18px;border-top:1px solid #eee}
+.tel label{display:block;font-size:15px;line-height:1.55;margin-bottom:8px}
+.tel .zeile{display:flex;gap:8px;flex-wrap:wrap}
+.tel input{flex:1 1 200px;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #ccc;border-radius:10px}
+.tel .btn{flex:0 0 auto}
+.tel .msg{margin-top:10px;font-size:14px}
 </style>
 </head><body>
 <header class="top"><div class="wrap"><a href="https://pycruit.de/" aria-label="pycruit Startseite"><img src="/assets/logo.png" alt="pycruit" width="82" height="36"></a></div></header>
@@ -15,6 +21,11 @@
 <div class="form" role="status" aria-live="polite">
  <h1 id="t" style="font-size:clamp(24px,4vw,30px);margin:0 0 10px">Einen Moment …</h1>
  <p class="sub" id="x">Wir nehmen Ihre Anfrage auf.</p>
+ <form class="tel" id="telbox" onsubmit="return false">
+  <label for="telin">Für kurze Rückfragen hilft uns Ihre Telefonnummer. Die Angabe ist freiwillig.</label>
+  <div class="zeile"><input id="telin" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 0521 123456" maxlength="30"><button class="btn" type="submit" id="telbtn">Nummer senden</button></div>
+  <div class="msg" id="telmsg" role="status" aria-live="polite"></div>
+ </form>
 </div>
 </main>
 <footer class="foot"><a href="https://pycruit.de/" aria-label="pycruit Startseite"><img src="/assets/logo.png" alt="pycruit" width="110" height="48"></a><p>© 2026 pycruit GmbH</p><nav><a href="https://pycruit.de/impressum">Impressum</a><a href="https://pycruit.de/impressum#datenschutz">Datenschutz</a></nav></footer>
@@ -24,6 +35,21 @@
  var ZIEL = 'https://ccpycruit.app.n8n.cloud/webhook/pycruit-kandidaten-anfrage';
  var q = new URLSearchParams(location.search);
  var t = document.getElementById('t'), x = document.getElementById('x');
+ var TEL = 'https://ccpycruit.app.n8n.cloud/webhook/pycruit-anfrage-telefon';
+ function telefon() {
+  var box = document.getElementById('telbox'), inp = document.getElementById('telin'), btn = document.getElementById('telbtn'), msg = document.getElementById('telmsg');
+  var post = function (o) { return fetch(TEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ d: d, k: k }, o)) }).then(function (r) { return r.json(); }); };
+  post({ aktion: 'pruefen' }).then(function (j) { if (j && j.ok && !j.hat_telefon) box.style.display = 'block'; }).catch(function () {});
+  box.addEventListener('submit', function () {
+   var v = inp.value.trim();
+   if (v.replace(/[^0-9]/g, '').length < 6) { msg.textContent = 'Bitte prüfen Sie die Nummer.'; return; }
+   btn.disabled = true; msg.textContent = 'Wird gesendet …';
+   post({ aktion: 'speichern', tel: v }).then(function (j) {
+    if (j && j.gespeichert) { box.innerHTML = '<p class="sub" style="margin:0">Danke, wir rufen Sie bei Rückfragen unter dieser Nummer an.</p>'; }
+    else { btn.disabled = false; msg.textContent = 'Das hat nicht geklappt. Schreiben Sie uns die Nummer gern per Mail.'; }
+   }).catch(function () { btn.disabled = false; msg.textContent = 'Das hat nicht geklappt. Schreiben Sie uns die Nummer gern per Mail.'; });
+  });
+ }
  function zeige(a, b) { t.textContent = a; x.textContent = b; }
  var d = q.get('d') || '', k = q.get('k') || '';
  if (!d || !k) { zeige('Dieser Link ist leider ungültig', 'Antworten Sie einfach auf unsere Mail, dann kümmern wir uns darum.'); return; }
@@ -34,6 +60,7 @@
    var h = doc.querySelector('h1'), p = doc.querySelector('p');
    if (!h) throw new Error('leer');
    zeige(h.textContent.trim(), p ? p.textContent.trim() : '');
+   if (/^Danke/.test(h.textContent.trim())) telefon();
   })
   .catch(function () { zeige('Das hat gerade nicht geklappt', 'Bitte versuchen Sie es gleich noch einmal oder antworten Sie einfach auf unsere Mail.'); });
 })();
