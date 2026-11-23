@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ihre Anfrage | pycruit</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.box{max-width:640px;margin:0 auto;padding:36px 20px 60px}
+.form{padding:26px}
+</style>
+</head><body>
+<header class="top"><div class="wrap"><a href="https://pycruit.de/" aria-label="pycruit Startseite"><img src="/assets/logo.png" alt="pycruit" width="82" height="36"></a></div></header>
+<main class="box">
+<div class="form" role="status" aria-live="polite">
+ <h1 id="t" style="font-size:clamp(24px,4vw,30px);margin:0 0 10px">Einen Moment …</h1>
+ <p class="sub" id="x">Wir nehmen Ihre Anfrage auf.</p>
+</div>
+</main>
+<footer class="foot"><a href="https://pycruit.de/" aria-label="pycruit Startseite"><img src="/assets/logo.png" alt="pycruit" width="110" height="48"></a><p>© 2026 pycruit GmbH</p><nav><a href="https://pycruit.de/impressum">Impressum</a><a href="https://pycruit.de/impressum#datenschutz">Datenschutz</a></nav></footer>
+<script>
+(function(){
+ // Meldet den Klick aus der Marktanalyse an n8n und zeigt die Antwort hier an (Adresszeile bleibt jobs.pycruit.de).
+ var ZIEL = 'https://ccpycruit.app.n8n.cloud/webhook/pycruit-kandidaten-anfrage';
+ var q = new URLSearchParams(location.search);
+ var t = document.getElementById('t'), x = document.getElementById('x');
+ function zeige(a, b) { t.textContent = a; x.textContent = b; }
+ var d = q.get('d') || '', k = q.get('k') || '';
+ if (!d || !k) { zeige('Dieser Link ist leider ungültig', 'Antworten Sie einfach auf unsere Mail, dann kümmern wir uns darum.'); return; }
+ fetch(ZIEL + '?d=' + encodeURIComponent(d) + '&k=' + encodeURIComponent(k), { method: 'GET', cache: 'no-store' })
+  .then(function (r) { return r.text(); })
+  .then(function (html) {
+   var doc = new DOMParser().parseFromString(html, 'text/html');
+   var h = doc.querySelector('h1'), p = doc.querySelector('p');
+   if (!h) throw new Error('leer');
+   zeige(h.textContent.trim(), p ? p.textContent.trim() : '');
+  })
+  .catch(function () { zeige('Das hat gerade nicht geklappt', 'Bitte versuchen Sie es gleich noch einmal oder antworten Sie einfach auf unsere Mail.'); });
+})();
+</script>
+</body></html>
