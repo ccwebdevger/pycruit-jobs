@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-Mail bestätigen | pycruit</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.box{max-width:640px;margin:0 auto;padding:36px 20px 60px}
+.form{padding:26px}
+</style>
+</head><body>
+<header class="top"><div class="wrap"><a href="https://pycruit.de/" aria-label="pycruit Startseite"><img src="/assets/logo.png" alt="pycruit" width="82" height="36"></a></div></header>
+<main class="box">
+<div class="form" role="status" aria-live="polite">
+ <h1 id="t" style="font-size:clamp(24px,4vw,30px);margin:0 0 10px">Einen Moment …</h1>
+ <p class="sub" id="x">Wir bestätigen Ihre E-Mail-Adresse.</p>
+</div>
+</main>
+<footer class="foot"><a href="https://pycruit.de/" aria-label="pycruit Startseite"><img src="/assets/logo.png" alt="pycruit" width="110" height="48"></a><p>© 2026 pycruit GmbH</p><nav><a href="https://pycruit.de/impressum">Impressum</a><a href="https://pycruit.de/impressum#datenschutz">Datenschutz</a></nav></footer>
+<script>
+(function(){
+ // Double-Opt-in für den Suchagenten: erst dieser Klick startet die Marktanalyse.
+ var ZIEL = 'https://ccpycruit.app.n8n.cloud/webhook/pycruit-suchagent-bestaetigen';
+ var q = new URLSearchParams(location.search);
+ var t = document.getElementById('t'), x = document.getElementById('x');
+ function zeige(a, b) { t.textContent = a; x.textContent = b; }
+ var i = q.get('i') || '', k = q.get('k') || '';
+ if (!i || !k) { zeige('Dieser Link ist leider ungültig', 'Bitte nehmen Sie den Link aus unserer Mail oder starten Sie die Stellenaufnahme neu auf suchagent.pycruit.de.'); return; }
+ fetch(ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: i, k: k }) })
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+   if (j && j.ok) zeige('Danke, Ihre E-Mail-Adresse ist bestätigt', 'Wir starten jetzt die Marktanalyse' + (j.stelle ? ' für ' + j.stelle : '') + '. Sie kommt in Kürze per E-Mail.');
+   else if (j && j.schon) zeige('Schon bestätigt', 'Ihre E-Mail-Adresse war bereits bestätigt. Die Marktanalyse ist unterwegs.');
+   else zeige('Dieser Link ist leider abgelaufen', 'Bestätigungslinks gelten 7 Tage. Starten Sie die Stellenaufnahme gern neu auf suchagent.pycruit.de.');
+  })
+  .catch(function () { zeige('Das hat gerade nicht geklappt', 'Bitte versuchen Sie es gleich noch einmal oder antworten Sie einfach auf unsere Mail.'); });
+})();
+</script>
+</body></html>
